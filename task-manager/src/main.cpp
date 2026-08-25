@@ -1,6 +1,8 @@
 #include <iostream>
+#include <stdexcept>
+#include <string>
 
-#include "../include/task.h"
+#include "../include/date.h"
 
 int main() {
     char action;
@@ -9,9 +11,16 @@ int main() {
                   << std::endl;
         std::cin >> action;
         switch (action) {
-            case 'I':
-
+            case 'I': {
+                try {
+                    std::string date_string = "24-12-20";
+                    std::cout << Date::getFutureDate(date_string) << std::endl;
+                } catch (const std::invalid_argument& e) {
+                    std::cerr << e.what() << std::endl;
+                }
                 break;
+            }
+
             case 'U':
                 // update code
                 break;
@@ -24,6 +33,6 @@ int main() {
             default:
                 std::cout << "Invalid action\n";
         }
-        return 0;
     }
+    return 0;
 }
