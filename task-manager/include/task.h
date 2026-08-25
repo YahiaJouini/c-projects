@@ -3,15 +3,20 @@
 
 #include <string>
 
+#include "date.h"
+
 class Task {
    private:
-    int due_date;
-    int createdAt;
     std::string task;
     bool completed;
+    Date date;
 
    public:
-    Task(int due_date, int createdAt, std::string task, bool completed);
+    Task();
+    void setDate(Date d);
+    void setTask(std::string task);
+    void seCompleted(bool completed);
+    void readValues();
     std::string toString();
 };
 
