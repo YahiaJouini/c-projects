@@ -1,8 +1,7 @@
 #include <iostream>
-#include <stdexcept>
-#include <string>
+#include <limits>
 
-#include "../include/date.h"
+#include "../include/task.h"
 
 int main() {
     char action;
@@ -10,14 +9,12 @@ int main() {
         std::cout << "I (insert), U (update), D (delete), S (show)"
                   << std::endl;
         std::cin >> action;
+        // clears input buffer
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         switch (action) {
             case 'I': {
-                try {
-                    std::string date_string = "24-12-20";
-                    std::cout << Date::getFutureDate(date_string) << std::endl;
-                } catch (const std::invalid_argument& e) {
-                    std::cerr << e.what() << std::endl;
-                }
+                Task task;
+                task.readValues();
                 break;
             }
 
