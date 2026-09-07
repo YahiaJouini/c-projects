@@ -1,5 +1,8 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_error.h>
+#include <SDL2/SDL_events.h>
+#include <SDL2/SDL_keyboard.h>
+#include <SDL2/SDL_keycode.h>
 #include <SDL2/SDL_render.h>
 #include <SDL2/SDL_timer.h>
 #include <SDL2/SDL_video.h>
@@ -8,7 +11,6 @@
 #include <stdlib.h>
 
 /*
- 
  some understanding: 
 
  #include -> this literally copy pastes the code in the included file into the current file
@@ -22,6 +24,9 @@ example : you have a project that needs specific libraries for each os, you wrap
 
 
 #pragma once -> include the header file only once -> tells the compiler/preprocessor if two files including the smae library/file only include it once
+
+
+ basically we use macros for different reasons but the major one is each operating system has it's own definition of things, macros allow us to udjust for those things. (even pre defined macros on stdlib or any library account for that stuff, e.g EXIT_FAILURE on windows have different code convention that on linux)
  */
 
 #define WINDOW_TITLE "testing sdl2"
@@ -39,17 +44,47 @@ void game_cleanup(Game* game, int exit_code);
 int main() {
     Game game = {.window = NULL, .renderer = NULL};
     if (sdl_initialize(&game)) {
+        // predefined in stdlib
         game_cleanup(&game, EXIT_FAILURE);
     }
 
-    // clears the current renreding target with the drawing color
-    // kinda like when you paint on a board you need to paint the background first
-    // checking for failure is generally useless because we are rendering our game about 60 times a second, so one fail won't affect our game that much
-    SDL_RenderClear(game.renderer);
-    // update the screen with any rendering performed since the previous call
-    SDL_RenderPresent(game.renderer);
+    while (true) {
+        // no issue defining it here. it is extremely cheap operation on the processor, to allocate and free memory from the stack.
+        // in c variable life cycle is tied to it's scope and storage class (heap or stack) (so when event is out of scope it is freed from the stack)
+        // dynamically allocated variables (malloc) are stored on the heap, so it is NECESSARY to manually free them to prevent memory leaks, the life type of heap variables is not tied to the scope!!
+        SDL_Event event;
 
-    SDL_Delay(5000);
+        // this will loop over all the events poll (any event possible) and check wich is triggered and add it to our event variable
+        while (SDL_PollEvent(&event)) {
+            switch (event.type) {
+                case SDL_QUIT:
+                    game_cleanup(&game, EXIT_SUCCESS);
+                    break;
+
+                case SDL_KEYDOWN:
+                    switch (event.key.keysym.sym) {
+                        case SDLK_ESCAPE:
+                            game_cleanup(&game, EXIT_SUCCESS);
+                            break;
+                        default:
+                            break;
+                    }
+                    break;
+                default:
+                    break;
+            };
+        }
+        // clears the current renreding target with the drawing color
+        // kinda like when you paint on a board you need to paint the background first
+        // checking for failure is generally useless because we are rendering our game about 60 times a second, so one fail won't affect our game that much
+        SDL_RenderClear(game.renderer);
+        // update the screen with any rendering performed since the previous call
+        SDL_RenderPresent(game.renderer);
+
+        // loop will render 60 times a second (16ms -> 1000ms/60)
+        SDL_Delay(16);
+    }
+
     game_cleanup(&game, EXIT_SUCCESS);
     printf("All successfull");
     return 0;
