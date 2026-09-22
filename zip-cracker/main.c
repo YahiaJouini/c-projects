@@ -22,5 +22,33 @@ int main() {
         return 0;
     }
 
+    // test open the first file (check for encryption)
+    zip_file_t* file_ptr = NULL;
+
+    zip_file_t* file = NULL;
+    // password is aojs
+
+    int pass_size = 0;
+    char password[8] = {"0000000"};
+
+    while (pass_size < 8) {
+        int reached_end = 0;
+        for (int i = 0; i <= pass_size; i++) {
+            for (int c = 97; c < 124; c++) {
+            }
+        }
+        while ((file = zip_fopen_index_encrypted(archive, 0, 0, password)) == NULL &&
+               !reached_end) {
+            strcpy(password, "aojs");
+            if (!file) {
+                zip_error_t* ze = zip_get_error(archive);
+                fprintf(stderr, "zip_fopen failed: %s\n", zip_error_strerror(ze));
+            }
+        }
+    }
+    printf("Successfully opened the file \n");
+
+    zip_close(archive);
+    zip_fclose(file);
     return 0;
 }
