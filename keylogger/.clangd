@@ -1,0 +1,9 @@
+#helps the lsp clangd to pick up on the external library's header
+CompileFlags:
+  CompilationDatabase: .
+  Add:
+    - "-Iinclude"
+    - "-I/usr/include/SDL2"
+
+Index:
+  StandardLibrary: Yes
