@@ -32,6 +32,42 @@ int main(void) {
         return EXIT_FAILURE;
     }
 
+    /*
+    struct timeval time; // timestamp of when event happened
+    unsigned short type; // EV_KEY for keypress or EV_REL for relative mouse movement etc
+    unsigned short code; // REL_X or KEY_BACKSPACE etc..
+    int value; // value 1 is press, value 0 is release
+   */
+    struct input_event event;
+
+    // enable terminal RAW mode
+    if (tcgetattr(STDIN_FILENO, &original_attr) == -1) {
+        fprintf(stderr, "tcgetatt failed to get attributes \n");
+        return EXIT_FAILURE;
+    }
+
+    struct termios raw = original_attr;
+    // set flags that ensures raw usage;
+    raw.c_lflag &= ~(ICANON | ECHO);
+
+    if (tcsetattr(STDIN_FILENO, TCSANOW, &raw) == -1) {
+        fprintf(stderr, "tcsetatt failed to set attributes \n");
+        return EXIT_FAILURE;
+    }
+
+    while (1) {
+        ssize_t bytes_read = read(fd, &event, sizeof(event));
+        if (bytes_read < 0) {
+            fprintf(stderr, "An error occured\n");
+            break;
+        }
+
+        // only press keyboard events
+        if (event.type != EV_KEY || event.value != 1) continue;
+
+        printf("The code is %d \n", event.code);
+    }
+
     close(fd);
     return 0;
 }
