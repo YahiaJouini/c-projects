@@ -65,9 +65,100 @@ int main(void) {
         // only press keyboard events
         if (event.type != EV_KEY || event.value != 1) continue;
 
-        printf("The code is %d \n", event.code);
+        // changed some of the keys so it suits azerty keyboards
+        switch (event.code) {
+            case KEY_A:
+                printf("Q");
+                break;
+            case KEY_B:
+                printf("B");
+                break;
+            case KEY_C:
+                printf("C");
+                break;
+            case KEY_D:
+                printf("D");
+                break;
+            case KEY_E:
+                printf("E");
+                break;
+            case KEY_F:
+                printf("F");
+                break;
+            case KEY_G:
+                printf("G");
+                break;
+            case KEY_H:
+                printf("H");
+                break;
+            case KEY_I:
+                printf("I");
+                break;
+            case KEY_J:
+                printf("J");
+                break;
+            case KEY_K:
+                printf("K");
+                break;
+            case KEY_L:
+                printf("L");
+                break;
+            case KEY_M:
+                printf("M");
+                break;
+            case KEY_N:
+                printf("N");
+                break;
+            case KEY_O:
+                printf("O");
+                break;
+            case KEY_P:
+                printf("P");
+                break;
+            case KEY_SEMICOLON:
+                printf("M");
+                break;
+            case KEY_Q:
+                printf("A");
+                break;
+            case KEY_R:
+                printf("R");
+                break;
+            case KEY_S:
+                printf("S");
+                break;
+            case KEY_T:
+                printf("T");
+                break;
+            case KEY_U:
+                printf("U");
+                break;
+            case KEY_V:
+                printf("V");
+                break;
+            case KEY_W:
+                printf("W");
+                break;
+            case KEY_X:
+                printf("X");
+                break;
+            case KEY_Y:
+                printf("Y");
+                break;
+            case KEY_Z:
+                printf("Z");
+                break;
+            case KEY_SPACE:
+                printf(" ");
+            default:
+                continue;  // Don't flush if it's not a handled key
+        }
+        fflush(stdout);
     }
 
     close(fd);
+    // restore original attributes
+    tcsetattr(STDIN_FILENO, TCSANOW, &original_attr);
+
     return 0;
 }

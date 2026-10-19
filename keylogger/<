@@ -1,0 +1,63 @@
+#include <fcntl.h>
+#include <linux/input.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <termios.h>
+#include <unistd.h>
+
+int main(void) {
+    // apparently keyboard input stream lives in event3
+
+    char* device = "/dev/input/event3";
+    int fd = open(device, O_RDONLY);
+
+    if (fd < 0) {
+        fprintf(stderr, "Failed to open input device : %s\n", device);
+        return EXIT_FAILURE;
+    }
+
+    /*
+    struct timeval time; // timestamp of when event happened
+    unsigned short type; // EV_KEY for keypress or EV_REL for relative mouse movement etc
+    unsigned short code; // REL_X or KEY_BACKSPACE etc..
+    int value;
+   */
+    struct input_event event;
+
+    // enable terminal RAW mode
+    struct termios original_attr;
+    if (tcgetattr(stdin, &original_attr) == -1) {
+        fprintf(stderr, "tcgetatt failed to get attributes \n");
+        return EXIT_FAILURE;
+    }
+
+    struct termios raw = original_attr;
+    // set flags that ensures raw usage;
+    raw.c_cflag = ICANON | ECHO;
+
+    if (tcsetattr(stdin, TCSANOW, &raw) == -1) {
+        fprintf(stderr, "tcsetatt failed to set attributes \n");
+        return EXIT_FAILURE;
+    }
+
+    while (1) {
+        ssize_t bytes_read = read(fd, &event, sizeof(event));
+        if (bytes_read < 0) {
+            fprintf(stderr, "An error occured\n");
+            break;
+        }
+
+        if (event.type != EV_KEY) continue;
+
+        printf("The code is %d \n", event.code);
+        switch (event.code) {
+            case KEY_A:
+                printf("A");
+                break;
+        }
+    }
+
+    close(fd);
+
+    return 0;
+}
