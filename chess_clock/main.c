@@ -2,9 +2,13 @@
 #include <SDL2/SDL_keycode.h>
 #include <SDL2/SDL_render.h>
 #include <SDL2/SDL_video.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "SDL2/SDL.h"
+
+// 10 minutes in seconds
+#define PLAYER_TIME 1 * 60
 
 typedef struct {
     SDL_Window* window;
@@ -27,6 +31,13 @@ int main(int argc, char** argv) {
     SDL_Event e;
     int running = 1;
     int player = 0;
+    // time in seconds
+    int p0_time = PLAYER_TIME;
+    int p1_time = PLAYER_TIME;
+
+    // current time at this moment
+    struct timespec start_time, current_time;
+    clock_gettime(CLOCK_MONOTONIC, &start_time);
 
     while (running) {
         while (SDL_PollEvent(&e)) {
@@ -41,6 +52,22 @@ int main(int argc, char** argv) {
                         player = 0;
                 }
             }
+        }
+
+        // poll the current time
+        clock_gettime(CLOCK_MONOTONIC, &current_time);
+
+        // /1e9 convert nanosecond back to seconds and get elapsed time in seconds
+        double elapsed = (current_time.tv_sec - start_time.tv_sec) +
+                         (current_time.tv_nsec - start_time.tv_nsec) / 1e9;
+
+        if (elapsed >= 1.0) {
+            if (player == 0 && p0_time > 0)
+                p0_time -= 1;
+            else if (player == 1 && p1_time > 0)
+                p1_time -= 1;
+
+            start_time.tv_sec += 1;
         }
 
         // reset the canvas every frame
