@@ -1,4 +1,5 @@
 #include <SDL2/SDL_events.h>
+#include <SDL2/SDL_keycode.h>
 #include <SDL2/SDL_render.h>
 #include <SDL2/SDL_video.h>
 #include <unistd.h>
@@ -25,18 +26,32 @@ int main(int argc, char** argv) {
 
     SDL_Event e;
     int running = 1;
+    int player = 0;
 
     while (running) {
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_QUIT) {
                 running = 0;
             }
+            if (e.type == SDL_KEYDOWN) {
+                if (e.key.keysym.sym == SDLK_SPACE) {
+                    if (player == 0)
+                        player = 1;
+                    else
+                        player = 0;
+                }
+            }
         }
 
-        SDL_SetRenderDrawColor(prog.renderer, 0, 0, 170, 255);
+        // reset the canvas every frame
+        SDL_SetRenderDrawColor(prog.renderer, 0, 0, 70, 255);
         SDL_RenderClear(prog.renderer);
 
-        SDL_SetRenderDrawColor(prog.renderer, 0, 255, 170, 255);
+        // center devider
+        SDL_SetRenderDrawColor(prog.renderer, 255, 255, 255, 255);
+        SDL_RenderDrawLine(prog.renderer, prog.width / 2, 0, prog.width / 2, prog.height);
+        SDL_RenderDrawLine(prog.renderer, prog.width / 2 - 1, 0, prog.width / 2 - 1, prog.height);
+        SDL_RenderDrawLine(prog.renderer, prog.width / 2 + 1, 0, prog.width / 2 + 1, prog.height);
 
         SDL_RenderPresent(prog.renderer);
         SDL_Delay(16);
