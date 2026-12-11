@@ -1,6 +1,7 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_error.h>
 #include <SDL2/SDL_events.h>
+#include <SDL2/SDL_keyboard.h>
 #include <SDL2/SDL_render.h>
 #include <SDL2/SDL_timer.h>
 #include <SDL2/SDL_video.h>
@@ -13,6 +14,8 @@
 #define PADDLE_WIDTH 12
 #define PADDLE_HEIGHT 80
 #define BALL_SIZE 12
+#define PADDLE_SPEED 6
+#define BALL_SPEED 5
 
 typedef struct {
     SDL_Window* window;
@@ -44,8 +47,8 @@ int main() {
                      PADDLE_WIDTH, PADDLE_HEIGHT}};
     Ball ball = {{WINDOW_WIDTH / 2 - BALL_SIZE / 2, WINDOW_HEIGHT / 2 - BALL_SIZE / 2, BALL_SIZE,
                   BALL_SIZE},
-                 0,
-                 0};
+                 BALL_SPEED,
+                 BALL_SPEED};
 
     SDL_Event e;
     int running = 1;
@@ -54,6 +57,37 @@ int main() {
             if (e.type == SDL_QUIT) {
                 running = 0;
             }
+        }
+
+        const Uint8* keys = SDL_GetKeyboardState(NULL);
+
+        if (keys[SDL_SCANCODE_W] && left.rect.y > 0) {
+            left.rect.y -= PADDLE_SPEED;
+        }
+        if (keys[SDL_SCANCODE_S] && left.rect.y + left.rect.h < WINDOW_HEIGHT) {
+            left.rect.y += PADDLE_SPEED;
+        }
+        if (keys[SDL_SCANCODE_UP] && right.rect.y > 0) {
+            right.rect.y -= PADDLE_SPEED;
+        }
+        if (keys[SDL_SCANCODE_DOWN] && right.rect.y + right.rect.h < WINDOW_HEIGHT) {
+            right.rect.y += PADDLE_SPEED;
+        }
+
+        ball.rect.x += ball.vx;
+        ball.rect.y += ball.vy;
+
+        if (ball.rect.y <= 0 || ball.rect.y + ball.rect.h >= WINDOW_HEIGHT) {
+            ball.vy = -ball.vy;
+        }
+
+        if (SDL_HasIntersection(&ball.rect, &left.rect)) {
+            ball.vx = -ball.vx;
+            ball.rect.x = left.rect.x + left.rect.w;
+        }
+        if (SDL_HasIntersection(&ball.rect, &right.rect)) {
+            ball.vx = -ball.vx;
+            ball.rect.x = right.rect.x - ball.rect.w;
         }
 
         SDL_SetRenderDrawColor(prog.renderer, 18, 18, 18, 255);
