@@ -13,8 +13,8 @@
 #define WINDOW_HEIGHT 600
 #define PADDLE_WIDTH 12
 #define PADDLE_HEIGHT 80
-#define BALL_SIZE 12
 #define PADDLE_SPEED 6
+#define BALL_SIZE 12
 #define BALL_SPEED 5
 
 typedef struct {
@@ -49,6 +49,9 @@ int main() {
                   BALL_SIZE},
                  BALL_SPEED,
                  BALL_SPEED};
+
+    int left_score = 0;
+    int right_score = 0;
 
     SDL_Event e;
     int running = 1;
@@ -90,10 +93,33 @@ int main() {
             ball.rect.x = right.rect.x - ball.rect.w;
         }
 
+        if (ball.rect.x <= 0) {
+            right_score++;
+            ball.rect.x = WINDOW_WIDTH / 2 - BALL_SIZE / 2;
+            ball.rect.y = WINDOW_HEIGHT / 2 - BALL_SIZE / 2;
+            ball.vx = BALL_SPEED;
+            ball.vy = (rand() % 2 == 0) ? BALL_SPEED : -BALL_SPEED;
+        }
+        if (ball.rect.x + ball.rect.w >= WINDOW_WIDTH) {
+            left_score++;
+            ball.rect.x = WINDOW_WIDTH / 2 - BALL_SIZE / 2;
+            ball.rect.y = WINDOW_HEIGHT / 2 - BALL_SIZE / 2;
+            ball.vx = -BALL_SPEED;
+            ball.vy = (rand() % 2 == 0) ? BALL_SPEED : -BALL_SPEED;
+        }
+
+        char title[64];
+        snprintf(title, sizeof(title), "ping pong - %d : %d", left_score, right_score);
+        SDL_SetWindowTitle(prog.window, title);
+
         SDL_SetRenderDrawColor(prog.renderer, 18, 18, 18, 255);
         SDL_RenderClear(prog.renderer);
 
         SDL_SetRenderDrawColor(prog.renderer, 255, 255, 255, 255);
+        for (int y = 0; y < WINDOW_HEIGHT; y += 20) {
+            SDL_RenderDrawLine(prog.renderer, WINDOW_WIDTH / 2, y, WINDOW_WIDTH / 2, y + 10);
+        }
+
         SDL_RenderFillRect(prog.renderer, &left.rect);
         SDL_RenderFillRect(prog.renderer, &right.rect);
         SDL_RenderFillRect(prog.renderer, &ball.rect);
